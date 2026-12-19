@@ -105,3 +105,29 @@ class SettingsFile(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Portable(unittest.TestCase):
+    def test_relative_game_dir_and_local_settings(self):
+        import json
+        with tempfile.TemporaryDirectory() as t:
+            base = Path(t)
+            (base / "Client" / "WoW").mkdir(parents=True)
+            (base / "portable.json").write_text(json.dumps({
+                "client": {"game_dir": "Client/WoW", "proton": "/nonexistent/proton"},
+                "servers": [{"name": "This PC", "address": "127.0.0.1", "realm_name": "Classic"}],
+            }))
+            s = Settings.load(base=base)
+            self.assertEqual(Path(s.client.game_dir), (base / "Client" / "WoW").resolve())
+            self.assertNotEqual(s.client.proton, "/nonexistent/proton")
+            self.assertEqual(s.current().name, "This PC")
+            s.save()
+            saved = json.loads((base / "settings.json").read_text())
+            self.assertEqual(saved["client"]["game_dir"], str(Path("Client/WoW")))
+            # the folder moves: the relative path follows it
+            moved = Path(t) / "moved"
+            moved.mkdir()
+            for n in ("portable.json", "settings.json"):
+                (base / n).rename(moved / n)
+            again = Settings.load(base=moved)
+            self.assertEqual(Path(again.client.game_dir), (moved / "Client" / "WoW").resolve())
