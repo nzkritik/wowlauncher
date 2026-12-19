@@ -142,6 +142,7 @@ class Settings:
             s._base = base
             g = s.client.game_dir
             if g and not Path(g).expanduser().is_absolute():
+                s._rel_game = g
                 s.client.game_dir = str((base / g).resolve())
             if first and s.client.proton and not os.access(
                     os.path.expanduser(s.client.proton), os.X_OK):
@@ -153,14 +154,15 @@ class Settings:
         path = path or (base or config_dir()) / "settings.json"
         data = asdict(self)
         if base:
-            # keep the game folder relative while it is inside the portable one
-            try:
-                data["client"]["game_dir"] = os.path.relpath(
-                    Path(self.client.game_dir).expanduser().resolve(), base.resolve())
-                if data["client"]["game_dir"].startswith(".."):
-                    data["client"]["game_dir"] = self.client.game_dir
-            except ValueError:          # another drive on Windows
-                pass
+            # keep the game folder relative, as portable.json gave it, while it
+            # still points there; a folder picked inside the portable one is
+            # stored relative too, anything else as it is
+            game = Path(self.client.game_dir).expanduser().resolve()
+            rel = getattr(self, "_rel_game", None)
+            if rel and (base / rel).resolve() == game:
+                data["client"]["game_dir"] = rel
+            elif game.is_relative_to(base.resolve()):
+                data["client"]["game_dir"] = str(game.relative_to(base.resolve()))
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + ".tmp")
         tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
