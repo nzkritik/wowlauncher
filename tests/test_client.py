@@ -139,3 +139,14 @@ class Portable(unittest.TestCase):
                 self.assertEqual(saved["client"]["game_dir"], "/elsewhere/WoW")
             finally:
                 moved.rename(t)
+
+
+class PortableLog(unittest.TestCase):
+    def test_log_beside_a_portable_launcher(self):
+        from unittest import mock
+        from wowlauncher import client
+        with tempfile.TemporaryDirectory() as t:
+            with mock.patch.object(client, "portable_dir", return_value=Path(t)):
+                self.assertEqual(client.log_path(), Path(t) / "launch.log")
+            with mock.patch.object(client, "portable_dir", return_value=None):
+                self.assertNotEqual(client.log_path().parent, Path(t))

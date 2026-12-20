@@ -15,7 +15,7 @@ import socket
 import subprocess
 from pathlib import Path
 
-from .settings import WINDOWS, Client, Server
+from .settings import WINDOWS, Client, Server, portable_dir
 
 HOST_RX = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$")
 # Written between double quotes in Config.wtf, so no quotes, backslashes or
@@ -155,6 +155,11 @@ def check_client(client: Client) -> list[str]:
 
 
 def log_path() -> Path:
+    # A portable copy (a repack) keeps its log beside it, apart from any
+    # installed launcher on the same PC.
+    pd = portable_dir()
+    if pd:
+        return pd / "launch.log"
     if WINDOWS:
         base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
     else:
