@@ -17,10 +17,10 @@ from pathlib import Path
 
 from .settings import WINDOWS, Client, Server, portable_dir
 
-HOST_RX = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$")
+HOST_RX = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?\Z")  # \Z, not $: no trailing newline
 # Written between double quotes in Config.wtf, so no quotes, backslashes or
 # line breaks; 1.12 account and realm names never need them.
-TEXT_RX = re.compile(r'^[^"\\\r\n]{0,64}$')
+TEXT_RX = re.compile(r'^[^"\\\r\n]{0,64}\Z')
 CVAR_RX = re.compile(r'^\s*SET\s+(\S+)\s+"(.*)"\s*$', re.IGNORECASE)
 
 

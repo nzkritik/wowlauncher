@@ -29,16 +29,16 @@ class ClientFiles(unittest.TestCase):
         return (self.game / "WTF" / "Config.wtf").read_bytes().decode()
 
     def test_apply_keeps_other_lines_and_crlf(self):
-        client.apply_server(self.game, Server(name="LAN", address="192.168.5.222",
-                                              realm_name="Classic", account="DOM"))
+        client.apply_server(self.game, Server(name="LAN", address="192.0.2.10",
+                                              realm_name="Classic", account="PLAYER1"))
         text = self.cfg()
         self.assertIn('SET gxWindow "1"\r\n', text)
         self.assertIn('SET MusicVolume "0.1"\r\n', text)
-        self.assertIn('SET realmList "192.168.5.222"\r\n', text)
-        self.assertIn('SET accountName "DOM"\r\n', text)
+        self.assertIn('SET realmList "192.0.2.10"\r\n', text)
+        self.assertIn('SET accountName "PLAYER1"\r\n', text)
         self.assertEqual(text.lower().count("set realmlist"), 1, "duplicate dropped")
         self.assertEqual((self.game / "realmlist.wtf").read_bytes(),
-                         b"set realmlist 192.168.5.222\r\n")
+                         b"set realmlist 192.0.2.10\r\n")
 
     def test_blank_realm_name_and_account_are_removed(self):
         client.apply_server(self.game, Server(name="Pub", address="logon.example.org"))
@@ -94,7 +94,7 @@ class SettingsFile(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "settings.json"
             s = Settings.defaults()
-            s.servers.append(Server(name="LAN", address="192.168.5.222", account="DOM"))
+            s.servers.append(Server(name="LAN", address="192.0.2.10", account="PLAYER1"))
             s.client.game_dir = "/games/wow"
             s.save(path)
             t = Settings.load(path)
